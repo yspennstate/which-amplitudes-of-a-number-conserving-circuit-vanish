@@ -1,0 +1,321 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{placeins}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\tf}[3]{\begin{figure}[htbp]\centering\resizebox{#2\textwidth}{!}{\input{fig/#1}}\caption{#3}\label{fig:#1}\end{figure}}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\title[Zeros of number-conserving circuits]{Which amplitudes of a number-conserving circuit vanish}
+\author[]{Yitzchak Shmalo}
+\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+
+\begin{document}
+
+\begin{abstract}
+Apply a circuit of two-site gates that conserves the number of excitations to a basis state. For generic gates some output strings have amplitude exactly zero, and which ones is a question of combinatorics. We determine them. With two levels per site the answer is a maximum flow, and the strings that can appear are the bases of a gammoid, so they obey the exchange axiom of matroid theory. On a line the answer is sharper: the particles of an output lie between those of two runs of a traffic automaton, one pushing always left and one always right, and the support is a lattice path matroid. A brickwork circuit of $n$ layers then fills its whole sector, where a circuit without the conservation law needs one or two layers. With more levels, a circuit on a line reaches from any basis state exactly the words whose order-preserving matching lies below the Demazure product of its gates in Bruhat order. So one run of the circuit on distinct labels serves to decide which amplitudes vanish. On a ring the test stays polynomial for a fixed number of levels. On arbitrary pairs of sites the same question is NP-complete (as hard as any problem whose solutions can be checked quickly) from three levels on. On random pairs the difficulty goes away: by a theorem of Mironov on random-pair shuffles, after $(4+\varepsilon)n\ln n$ gates no allowed amplitude of any basis state vanishes, however many levels there are. We show that $(\frac32-\varepsilon)n\ln n$ gates are not enough.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A two-site gate that conserves the number of excitations may leave two sites as they are or exchange their contents, and it may do both at once, with complex weights. It can never create or destroy an excitation. So an output string has a chance to appear only if the excitations can be walked from the input to the output along the gates, one step per gate (\cref{fig:circuit}; \cref{fig:history} shows one such walk). We ask which strings can be reached this way, and whether the walk is the only obstruction.
+
+\tf{circuit}{.36}{A brickwork circuit on six sites, time upward. The input has excitations on the first three sites. Each box is a gate that conserves their number.}
+
+\tf{history}{.36}{A history: the filled gates exchange, the others do not, and the input is carried to the output in the top row. The amplitude of that output is the sum of the weights of all its histories.}
+
+We show that for generic gates it is: histories cannot cancel one another (\cref{lem:nocancel}). The zero pattern of the output is then a combinatorial object which does not depend on the gates at all, only on where they are. It turns out to be a familiar one in each case (\cref{thm:flow,thm:line,thm:bruhat,thm:hard}), and how hard it is to compute depends on two things, the number of levels and the shape of the circuit:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& gates on a line & gates on any pairs\\
+\midrule
+two levels & two greedy runs, linear time & maximum flow\\
+more levels & one greedy run and a Bruhat comparison & NP-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+On a ring the test remains polynomial for a fixed number of levels (\cref{thm:ring}).
+A zero of this kind is exact. A non-zero amplitude may still be too small to observe (\cref{sec:experiment}).
+
+\subsection*{What is known}
+For free fermions an amplitude between occupation states is a minor of a product of one-body matrices, and Lindstr\"om~\cite{Lind} and Gessel and Viennot~\cite{GV} expand such minors over families of disjoint paths. The set systems that disjoint paths can link are the gammoids of Perfect~\cite{Perfect} and Mason~\cite{Mason}, and those between two lattice paths are the matroids of Bonin, de Mier and Noy~\cite{BdMN}. Knutson and Miller~\cite{KM} describe the products of the subwords of a word of transpositions, and Deodhar~\cite{Deodhar} compares elements of a parabolic quotient one maximal quotient at a time. Vygen~\cite{Vygen} proved that arc-disjoint paths with three classes of demands are hard to find in acyclic graphs. With all letters different, the zero test on arbitrary pairs is the word problem for products of symmetric groups, whose hardness is due to Garey, Johnson, Miller and Papadimitriou~\cite{GJMP}, and on a line it has the efficient solution of Simon~\cite{Simon}. The statements below say that these objects are the zero patterns of generic number-conserving circuits, whether or not the circuit is free. Two small observations do the work on a line: the componentwise maximum of two histories is a history, and uncrossing two equal letters goes down in Bruhat order, which is the familiar fact that a coset of a reflection subgroup has a least element~\cite{Dyer}. A companion manuscript~\cite{ledger} reads the same histories as the ways marked money can move through a ledger of payments, and proves the thresholds for random pairs quoted in \cref{sec:random}. From its two level theorems we deduce, for a fixed number of levels each on a positive share of the sites, after how many gates on random pairs a circuit fills its sector (\cref{thm:letters}). For every number of levels the answer is of order $n\ln n$, between $\frac32n\ln n$ and $4n\ln n$ gates when all basis states are asked at once (\cref{thm:allperm}). The upper bound is Mironov's: after $4n\ln n+O(n)$ random pairs, swapped or not with equal probability, every permutation arises with nearly uniform probability~\cite[Proposition~2.3]{Mir}. His argument uses an identity for random subproducts, going back to Erd\H{o}s and R\'enyi~\cite{ER} for uniformly random group elements, and the random transposition walk of Diaconis and Shahshahani~\cite{DS}; we recall it in \cref{sec:random}. The lower bound comes from a companion paper~\cite{ledger}. For several letters on a line the criterion of \cref{thm:bruhat} is a short corollary of two classical facts about permutations; what is new here is its use for circuits.
+
+\section{Histories do not cancel}\label{sec:hist}
+Sites $1,\dots,n$ carry a letter in $\{0,\dots,q-1\}$. A \emph{gate} on the sites $i,j$ is a unitary that multiplies $|aa\rangle$ by a phase and acts on the span of $|ab\rangle$ and $|ba\rangle$ by a $2\times2$ unitary, for every $a<b$. It conserves the number of each letter. A circuit $C$ is a product of $m$ gates. A \emph{history} from the word $x$ to the word $y$ is a set $T$ of gates such that exchanging the two letters at the gates of $T$, in order, and nowhere else, turns $x$ into $y$. Exchanging equal letters changes nothing, and we count such a gate as not exchanging.
+
+\begin{lemma}\label{lem:nocancel}
+In each of the following cases $\langle y|C|x\rangle\ne0$ exactly when there is a history from $x$ to $y$. In (a) and (b) this holds for all choices of the gates outside a set of measure zero, and in (c) always.
+\begin{enumerate}
+\item[(a)] every block of every gate is an independent Haar unitary;
+\item[(b)] $q=2$ and the gates are free-fermion gates, with phase $1$ on $|00\rangle$, a unitary $u$ on the span of $|10\rangle$ and $|01\rangle$ and $\det u$ on $|11\rangle$ (with the Jordan--Wigner sign between sites that are not neighbours);
+\item[(c)] every gate is the exchange pulse $e^{i\theta S}=\cos\theta+i\sin\theta\,S$, where $S$ exchanges the two letters and $\tan\theta=2^{-m}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write the amplitude as a sum over histories of products of one matrix element per gate. Without a history it is zero. In (a) the elements are independent variables, and the elements used by a history tell how it passed every gate, so different histories give different monomials. In (b) the same is true of the entries of the matrices $u$, because a passage through $11$ is the only one of degree two, and a Jordan--Wigner sign depends only on the history. A polynomial with a non-zero monomial does not vanish on a set of positive measure, the unitary group being Zariski dense in the general linear group. In (c) write every gate as $\cos\theta\,(1+i\tan\theta\,S)$; the amplitude is $\cos^m\theta\sum_T(i\tan\theta)^{|T|}$, the sum over all sets $T$ of gates whose exchanges turn $x$ into $y$, now including sets that exchange equal letters somewhere. Let $k$ be the least size of such a set, $N$ the number of sets of that size and $t=2^{-m}$. A smallest set exchanges no equal letters, so it is a history. Those terms add up to a number of modulus $Nt^k\ge t^k$, and the rest have modulus at most $\sum_{j>k}\binom mjt^j\le t^{k+1}(2^m-1)<t^k$.
+\end{proof}
+For a pulse with any other angle the amplitude is a polynomial in $\tan\theta$, not identically zero when there is a history, so only finitely many angles behave differently. \Cref{fig:size_small,fig:size_large} show the output of one circuit at two angles: the zeros stay where they are, and the other probabilities move by orders of magnitude.
+
+\tf{size_small}{.55}{The twenty probabilities of a four-layer circuit on six sites with three excitations, largest first (values below one millionth are drawn on the top line), at pulse angle $0.15$. Crosses mark amplitudes that vanish exactly.}
+\tf{size_large}{.55}{The same circuit at angle $0.7$. The same strings are missing.}
+
+\section{Two levels, any pairs: flows and matroids}\label{sec:flow}
+Let $q=2$. Call the letter $1$ a particle, let $A$ be the set of sites occupied in $x$ and $B$ in $y$. Cut every site into \emph{segments} at the gates that touch it, and draw an arrow from each segment entering a gate to each segment leaving it.
+
+\begin{theorem}\label{thm:flow}
+There is a history from $x$ to $y$ exactly when $|A|=|B|$ and there are $|A|$ disjoint directed paths of segments from the first segments of $A$ to the last segments of $B$. Consequently the sets $B$ with a non-zero amplitude are the bases of a gammoid on the set of sites, $A$ being one of them.
+\end{theorem}
+\begin{proof}
+The world lines of the particles in a history are such paths. Conversely, given disjoint paths, look at a gate. If one path enters it, exchange exactly when the path leaves on the other site. If two enter, they leave on the two sites, and since the particles are alike nothing needs to be done. A family of sets of end points that can be linked to a fixed set of starting points by disjoint paths in a directed graph is a gammoid~\cite{Perfect,Mason}.
+\end{proof}
+
+\tf{pairs}{.34}{Five sites and five gates on arbitrary pairs.}
+\tf{pairsupport}{.8}{The ten strings with two particles; the shaded ones are those the circuit of \cref{fig:pairs} reaches from $11000$. The shaded sets are the bases of a matroid (\cref{cor:exchange}).}
+
+\Cref{fig:pairsupport} shows the support of one small circuit.
+
+\begin{corollary}\label{cor:exchange}
+If $B$ and $B'$ have non-zero amplitude and $i\in B\setminus B'$, then some $j\in B'\setminus B$ makes the amplitude of $(B\setminus\{i\})\cup\{j\}$ non-zero. An output with zero amplitude is certified by fewer than $|A|$ segments that every admissible path meets, and both facts are found by a maximum flow.
+\end{corollary}
+\begin{proof}
+The first is the basis exchange axiom, the second is Menger's theorem.
+\end{proof}
+The exchange property concerns the support only. For free fermions much more is known, since the probabilities themselves form a determinantal process; the corollary says that the support of an interacting generic circuit still has the shape of a matroid. For free fermions \cref{thm:flow} is the lemma of Lindström and of Gessel and Viennot applied to a minor of the product of the one-body matrices~\cite{Lind,GV}.
+
+\section{Two levels on a line}\label{sec:line}
+Now let every gate act on two neighbouring sites. Particles keep their order. Write the positions of the $k$ particles as $z_1<\dots<z_k$. Let $L$ be the run that exchanges at a gate exactly when that moves a particle to the left, and $R$ the run that exchanges exactly when it moves one to the right, both from $x$.
+
+\begin{theorem}\label{thm:line}
+A string $y$ with $k$ particles has a history from $x$ exactly when, after all gates, $L_i\le y_i\le R_i$ for every $i$.
+\end{theorem}
+\begin{proof}
+Call a sequence of configurations a \emph{run} if each differs from the one before, if at all, by moving one particle across the current gate to an empty site. We claim that the componentwise maximum $z=\max(u,v)$ of two runs is a run, whatever their starting points, and likewise the minimum. The positions $z_i$ increase strictly with $i$. Take a gate on the sites $s,s+1$. A particle of $u$ or $v$ outside them does not move. If $u_i$ and $v_i$ are both on $\{s,s+1\}$, then $z_i$ is and stays there. If only $u_i$ is, then either $v_i>s+1$, and $z_i=v_i$ does not move, or $v_i<s$, and $z_i=u_i$ moves as $u_i$ does. So between consecutive times each particle of $z$ stays or moves inside $\{s,s+1\}$, which is what a run does.
+
+One step of $R$ keeps it at least as far right as every run that was so before, so every run from $x$ ends between $L$ and $R$. For the converse, the configuration $y$ at all times is a run. Hence $\max(L,\min(y,R))$ is a run. It starts at $\max(x,\min(y,x))=x$ and ends at $\max(L,\min(y,R))=y$.
+\end{proof}
+
+\begin{corollary}\label{cor:order}
+On a line, if there is a history from $x$ to $y$ then the fewest exchanges in one is $\sum_i|y_i-x_i|$. So for exchange pulses the amplitude $\langle y|C|x\rangle$ starts at the order $\sum_i|y_i-x_i|$ in $\tan\theta$, whatever the circuit.
+\end{corollary}
+\begin{proof}
+An exchange moves one particle by one site. In the history $\max(L,\min(y,R))$ each particle moves in one direction only, because $L_i$ never increases, $R_i$ never decreases, and both start at $x_i$.
+\end{proof}
+
+\tf{left}{.62}{World lines of the run $L$ on eighteen sites and eleven brickwork layers: every particle moves left when a gate allows it.}
+\tf{right}{.62}{The run $R$ from the same input.}
+\tf{clamp}{.62}{The history of the proof: the chosen output, clamped at each time between $L$ and $R$, is carried out by the circuit. $L$ and $R$ in grey.}
+
+So on a line the zero test takes one pass through the gates, and it needs no flow. \Cref{fig:left,fig:right} show the two runs of one circuit and \cref{fig:clamp} the history built in the proof. The sets between two bounds in this sense have a name. Draw a configuration as a lattice path that steps north at a particle and east at an empty site; the reachable configurations are the paths that stay between the paths of $L$ and of $R$. Such families are the bases of \emph{lattice path matroids}~\cite{BdMN} (\cref{fig:paths4,fig:paths8,fig:paths16}).
+
+\tf{paths4}{.3}{Sixteen sites, eight particles on the left. The bounding paths after four layers.}
+\tf{paths8}{.3}{After eight layers.}
+\tf{paths16}{.3}{After sixteen layers the two paths enclose the whole square: every string of the sector is reached.}
+
+In a brickwork circuit the run $R$ is a traffic rule: each particle advances if the site ahead in its current block is free. It is the block form of rule 184, or of the exclusion process with parallel update and no randomness. The boundary of the support of a generic circuit is therefore made of traffic jams (\cref{fig:cone}).
+
+\tf{cone}{.5}{Occupied sites under $R$ from a random input on thirty sites, time upward. Dense regions move against the particles, as in traffic.}
+
+\begin{theorem}\label{thm:fill}
+A brickwork circuit of $n$ layers on $n$ sites, with any number of letters, reaches from every basis word every word with the same number of each letter. With fewer than $n-1$ layers some word is not reached from some other, unless all letters are equal.
+\end{theorem}
+\begin{proof}
+The odd--even transposition sort orders any $n$ keys in $n$ rounds~\cite{Knuth}, and its rounds are the layers of the brickwork, a comparison being a gate that exchanges or not. The exchanges made while sorting a permutation spell its inverse, so every permutation is realised by some choice of exchanges. For the second statement, fix a letter $c$ for which the word has some but not only letters at least $c$, say $k$ of them, and count those as particles. Take $x$ with the particles at the left end and $y$ with them at the right end. The particle that is $k$th from the right cannot move before the $k$th layer, and it then has $n-k$ sites to go, so at least $n-1$ layers are needed.
+\end{proof}
+By exhaustive search for $n\le8$ with two letters, the number needed for the sector with $k$ particles is $n$ for odd $n$. For even $n$ it is $n$ when $k$ is even and the first layer uses the bonds $(1,2),(3,4),\dots$, or when $k$ is odd and it uses $(2,3),(4,5),\dots$, and it is $n-1$ otherwise (\cref{fig:depth}). \Cref{fig:sorting} shows why the last particle needs so long, \cref{fig:fraction} how the share of the sector grows, and \cref{fig:support1,fig:support2,fig:support3,fig:support5} the filling on six sites.
+
+Without the conservation law, with Haar gates on all of $\mathrm U(q^2)$ and $n$ even, a first layer on the bonds $(1,2),(3,4),\dots$ already makes every amplitude non-zero. The conservation law turns one layer into about $n$.
+
+\tf{sorting}{.55}{The run $R$ from ten particles on the left of twenty sites: they need about twenty layers to reach the right end, the last one starting late.}
+\tf{fraction}{.6}{The share of the sector reached from a domain wall, fourteen sites and seven particles.}
+\tf{depth}{.6}{Layers needed to fill the sector: $n$ or $n-1$ with conservation (solid), one without (dashed).}
+
+\tf{support1}{.85}{The twenty strings with three particles on six sites. Shaded: reached from $111000$ after one layer.}
+\tf{support2}{.85}{After two layers.}
+\tf{support3}{.85}{After three layers.}
+\tf{support5}{.85}{After five layers.}
+
+\FloatBarrier
+\section{More letters on a line}\label{sec:bruhat}
+Let $s_i$ exchange the sites $i$ and $i+1$, let $Q=(s_{i_1},\dots,s_{i_m})$ be the sequence of gates, and let $\delta(Q)$ be its \emph{Demazure product}: start at the identity and apply the next $s_i$ after the permutation reached so far only if that makes it longer. In words, $\delta(Q)$ is what the circuit does to $n$ different letters when every gate exchanges exactly if that puts two letters out of their first order. For words $x,y$ with the same number of each letter, let $v_{x,y}$ be the permutation of the sites that carries the letters of $x$ to their places in $y$ and keeps equal letters in order.
+
+\begin{theorem}\label{thm:bruhat}
+A word $y$ has a history from $x$ exactly when $v_{x,y}\le\delta(Q)$ in Bruhat order. The fewest exchanges of different letters in such a history is then the number of inversions of $v_{x,y}$, whatever the circuit.
+\end{theorem}
+\begin{proof}
+The products of subwords of $Q$ are exactly the permutations below $\delta(Q)$~\cite{KM,BB}. So $y$ is reachable from $x$ exactly when some permutation below $\delta(Q)$ carries $x$ to $y$. Let $v$ be any permutation that does, and suppose two equal letters at sites $a<b$ of $x$ go to $v(a)>v(b)$. Exchanging the two images gives a permutation that still carries $x$ to $y$, has fewer inversions and lies below $v$ in Bruhat order. Repeating this ends at $v_{x,y}$, which is therefore below every permutation carrying $x$ to $y$~\cite{Dyer}. The permutations below $\delta(Q)$ are closed downwards, so they include one that carries $x$ to $y$ exactly when they include $v_{x,y}$. If they do, a subword of $Q$ is a reduced word of $v_{x,y}$; it exchanges each inverted pair once, and no pair of equal letters. A history using fewer exchanges of different letters would give a permutation carrying $x$ to $y$ with fewer inversions than $v_{x,y}$.
+\end{proof}
+
+The criterion for Bruhat order~\cite{BB} makes this a short computation. Run the circuit once on the letters $1,\dots,n$, exchanging exactly when that puts the larger one to the left. Write on each site of $y$ the place in $x$ that its letter comes from, keeping equal letters in order. Then $y$ is reachable exactly when, for every $i$, the numbers on the first $i$ sites, sorted, are entry by entry at most those of the run. The cost is $m$ steps for the run and about $n^2$ for the comparisons.
+
+When $x$ is sorted, $v_{x,y}$ is the shortest permutation carrying $x$ to $y$, and by Deodhar's criterion~\cite{Deodhar} it is enough to check, for every letter $c$, that the string marking the letters $\ge c$ in $y$ passes the test of \cref{thm:line}. \Cref{fig:letters2,fig:letters4,fig:letters6} show the reachable words of three letters growing with depth. For other inputs the letters cannot be treated one at a time. For example, with $x=00212$ on five sites and gates, numbered by their left site, at $4,2,2,2,4,1,1,2,1,3,1,3,4,4,4$, the word $y=01022$ passes for each $c$ separately and has no history: the histories that serve one letter are not those that serve another. The single comparison of \cref{thm:bruhat} keeps all the letters together.
+
+\subsection*{On a ring}
+Now let the $n\ge3$ sites form a ring, so that the sites $n$ and $1$ are neighbours too. Unroll it: words become periodic words on the integers, a history becomes a permutation $v$ of the integers with $v(p+n)=v(p)+n$ and $\sum_{p=1}^nv(p)=\sum_{p=1}^np$, and $\delta(Q)$ is defined as before in this affine symmetric group~\cite{BB}. A permutation of this kind that carries $x$ to $y$ and keeps equal letters in order is now not unique. For each letter $c$ one chooses which occurrence of $c$ goes to the first occurrence of $c$ in $y$, an integer offset $k_c$, and the offsets have a prescribed sum.
+
+\begin{theorem}\label{thm:ring}
+On a ring, $y$ has a history from $x$ exactly when one of these order-preserving permutations lies below $\delta(Q)$. For $q$ letters at most $(2m+1)^{q-1}$ of them have to be compared, so the zero test takes polynomial time for every fixed number of letters.
+\end{theorem}
+\begin{proof}
+The subword property holds in every Coxeter group~\cite{KM,BB}, so the unrolled histories fill the interval below $\delta(Q)$. Two equal letters that cross on the unrolled line start at sites that are not translates of each other by a multiple of $n$, since translates never cross. So they can be uncrossed by an affine transposition, which goes down in Bruhat order; repeating this ends at an order-preserving permutation below the one we started with. For the count, a permutation below $\delta(Q)$ moves nothing by more than $m$ places, so each offset has at most $2m+1$ possible values, and the sum fixes the last one.
+\end{proof}
+
+\tf{letters2}{.95}{The ninety words with two of each of three letters; shaded: reached from $001122$ after two layers.}
+\tf{letters4}{.95}{After four layers.}
+\tf{letters6}{.95}{After six layers all of them, as \cref{thm:fill} says.}
+
+\section{More letters on any pairs}\label{sec:hard}
+\begin{theorem}\label{thm:hard}
+Let $q\ge3$. For circuits of exchange pulses with $\tan\theta=2^{-m}$ on arbitrary pairs, deciding whether $\langle y|C|x\rangle\ne0$ is NP-complete.
+\end{theorem}
+\begin{proof}
+By \cref{lem:nocancel} a history certifies the answer. For hardness use a theorem of Vygen~\cite{Vygen}. Take an acyclic directed graph $G$ and three pairs $(s_i,t_i)$, $i=0,1,2$, with multiplicities $k_i$, such that $G$ becomes Eulerian when $k_i$ arcs from $t_i$ to $s_i$ are added. It is NP-complete to decide whether there are arc-disjoint paths, $k_i$ from $s_i$ to $t_i$ for each $i$. Such paths use every arc, since the unused arcs have equal in- and out-degree everywhere and contain no cycle; if $k_0+k_1+k_2$ exceeds the number of arcs the answer is no. Otherwise take $k_0+k_1+k_2$ sites; by the Eulerian condition, at every vertex the outgoing arcs and the paths ending there are as many as the incoming arcs and the paths starting there. Treat the vertices of $G$ in topological order, keeping each arc whose tail has been treated and head has not on a site of its own. At a vertex collect the sites of the incoming arcs and one new site for each path starting there, $d$ sites in all, and put on them the $d(d-1)/2$ comparisons of bubble sort, which realise every permutation by exchanging or not (\cref{fig:gadget}). Give the outgoing arcs one of these sites each; the others, one for each path ending there, are not used again. The new site of a path from $s_i$ has the letter $i$ in $x$, and a site set aside for such a path has the letter $i$ in $y$. A history puts a letter on every arc with the same letters entering and leaving each vertex, so the arcs of letter $i$ carry a flow of $k_i$ units from $s_i$ to $t_i$, which splits into disjoint paths. Conversely disjoint paths tell each vertex network which matching to realise.
+\end{proof}
+\tf{gadget}{.3}{The network of a vertex with four incoming items: by choosing where to exchange, any matching of inputs to outputs is obtained.}
+
+When all letters are different the question is old. A circuit of exchange gates then asks whether a permutation is the product, in order, of a subsequence of given transpositions, and this is the word problem for products of symmetric groups, NP-complete by Garey, Johnson, Miller and Papadimitriou~\cite{GJMP}. A sorting network turns each of its symmetric groups into a list of transpositions. Simon~\cite{Simon} gives an efficient method when they are neighbouring ones, which is the case of \cref{thm:bruhat} with all letters different. What \cref{thm:hard} adds is that three letters are enough.
+
+With two letters the same question is a maximum flow. The third letter is what makes it hard: two kinds of excitation must be routed at once around a background of the third.
+
+\section{Random pairs}\label{sec:random}
+If the gates act on random pairs, one can ask after how many gates nothing vanishes. With two levels and any fixed filling, a given output that differs from the input at a positive share of the sites becomes permitted at about $\frac12n\ln n$ gates, the whole output of one input is filled at about $n\ln n$, and the outputs of all inputs at about $\frac32n\ln n$, all sharply. These statements are proved in a companion paper~\cite{ledger}. \Cref{fig:random} shows the share of the sector reached from one input.
+\tf{random}{.6}{Share of the sector with non-zero amplitude against the number of gates on random pairs, for $8$, $12$ and $16$ sites (light to dark), averaged over thirty circuits.}
+
+With more letters the test is NP-complete for some arrangements of gates (\cref{thm:hard}). Typical circuits on random pairs with enough gates are nevertheless easy: nothing vanishes at all.
+
+Let the letter $a\in\{0,\dots,q-1\}$ occur $k_a$ times, where $k_a/n\to\beta_a>0$. Take a binary tree with the letters at its leaves, and for a node $v$ let $s_v$ be the sum of $\beta_a$ over the leaves below $v$. Let $T$ be the largest sum of $1/s_v$ over the inner nodes $v$ on a path from the root to a leaf. Let $T'$ be defined in the same way with $2/s_v$ in place of $1/s_v$, except at the nodes whose two children are leaves, where the term is $\frac32/s_v$.
+
+\begin{theorem}\label{thm:letters}
+Take Haar gates or exchange pulses on independent random pairs, and let $x$ and $y$ be words with these numbers of letters.
+\begin{enumerate}
+\item[(a)] Given $x$ and $y$, after at least $(\frac12T+\varepsilon)n\ln n$ gates $\langle y|C|x\rangle\ne0$ with probability tending to $1$.
+\item[(b)] Given $x$, after at least $(T+\varepsilon)n\ln n$ gates, with probability tending to $1$ we have $\langle y|C|x\rangle\ne0$ for every $y$ at once.
+\item[(c)] After at least $(T'+\varepsilon)n\ln n$ gates, with probability tending to $1$ we have $\langle y|C|x\rangle\ne0$ for every $x$ and $y$ at once.
+\end{enumerate}
+A history from $x$ to $y$ is found by at most $2q-3$ maximum flows.
+\end{theorem}
+\begin{proof}
+By \cref{lem:nocancel} it is enough to find a history. We use the three theorems of~\cite{ledger} on two letters, one of them called marked. After $(\frac12+\varepsilon)n\ln n$ gates on random pairs a given set of marked sites can be taken to a given set of the same size (Theorem~6.3); after $(1+\varepsilon)n\ln n$ gates a given set can be taken to every such set (Theorem~6.4); after $(\frac32+\varepsilon)n\ln n$ gates every set can be taken to every other (Theorem~6.5). Each holds with probability tending to $1$, for every fixed share of marked sites.
+
+Every inner node $v$ gets a set $R_v$ of sites, the sets of two children making up the set of their parent, and we work on $R_v$ in blocks of gates, exchanging only at gates with both sites in $R_v$. If $R_v$ has $\ell$ sites, $\ell/n\to s_v$, then of $(c+\delta)n\ln n/s_v$ gates at least $(c+\frac\delta2)\,\ell\ln\ell$ have both sites in $R_v$, with probability tending to $1$, and these are independent random pairs of $R_v$. A gate lies inside at most one of several disjoint sets, so blocks on disjoint sets can use the same gates. The number $\delta>0$ is chosen small in terms of $\varepsilon$.
+
+(a) Let $R_v$ be the set of sites at which $y$ has a letter below $v$. The block of the root comes first, and the block of a child starts when that of its parent ends. In the block of $v$, of $(\frac12+\delta)n\ln n/s_v$ gates, mark the letters below the first child. By Theorem~6.3 on $R_v$ they can be moved to the sites of the first child, and the other letters are then on the sites of the second. After all blocks every letter stands where $y$ has it.
+
+(b) Gates that exchange two letters undo themselves, so a history from $y$ to $x$ through the gates read backwards is a history from $x$ to $y$, and the gates read backwards are again independent random pairs. So we start from $y$ and let $R_v$ be the set of sites at which $x$ has a letter below $v$. It depends on $x$ only, and the blocks are ordered as in (a), counting from the last gate. Reversing Theorem~6.4, after $(1+\delta)n\ln n/s_v$ gates every set of marked sites in $R_v$ can be taken to the sites of the first child, for all $y$ at once.
+
+(c) Fix a word $z$ with these numbers of letters and let $R_v$ be the set of sites at which $z$ has a letter below $v$. At a node $v$ with a child that is not a leaf, a block as in (b) moves the letters of $x$ on $R_v$ that lie below the first child to the sites of that child. Then the children are treated in the same way, during common gates, and a last block on $R_v$ does for $y$, read backwards, what the first block did for $x$. At a node with two leaves as children, one block of $(\frac32+\delta)n\ln n/s_v$ gates takes the word which has grown from $x$ to the one which has grown from $y$, by Theorem~6.5.
+\end{proof}
+
+Merging letters turns a history into a history of two letters, so the numbers $\frac12$, $1$ and $\frac32$ of~\cite{ledger} are lower bounds in the three questions for every $q$ (for (a) when $x$ and $y$ differ at a positive share of the sites). We expect that they are the thresholds for every $q$. For three letters in equal numbers the theorem gives $\frac54$, $\frac52$ and $\frac{17}4$. For $q=2^d$ letters in equal numbers and the balanced tree it gives $\frac{q-1}2$, $q-1$ and $\frac{7q}4-2$.
+
+The number of letters has to stay bounded for the constant $\frac12$. Wherever the gates are placed, $t$ gates produce at most $2^t$ words from $x$, while with $q$ letters used $n/q$ times each there are at least $q^n(n+1)^{-q}$ words. So if $q\sim n^a$ with $0<a<1$ and $t\le(a/\ln2-\varepsilon)n\ln n$, all but a vanishing fraction of the words are out of reach, and for $a>\frac12\ln2$ this allows more than $\frac12n\ln n$ gates. The constants of \cref{thm:letters} grow with $q$. The next theorem has the constant $4$ for every $q$, which improves (c) when $T'>4$, as for three letters in equal numbers.
+
+\begin{theorem}[the upper bound is due to Mironov~\cite{Mir}]\label{thm:allperm}
+Let $\varepsilon>0$. For $\lceil(4+\varepsilon)n\ln n\rceil$ independent random pairs, with probability tending to $1$, every permutation of the $n$ sites is a product, taken in the order of the gates, of the swaps at some of these pairs. Hence, for Haar gates or exchange pulses on these pairs, $\langle y|C|x\rangle\ne0$ for all words $x$ and $y$ with the same letter counts, however many letters there are. For $\lceil(\frac32-\varepsilon)n\ln n\rceil$ pairs, with probability tending to $1$, some permutation is not such a product.
+\end{theorem}
+
+Let $t_1,\dots,t_m$ be the swaps at $m$ independent random pairs. For given $t_1,\dots,t_m$ let $q(\pi)$ be the proportion of the $2^m$ sets of gates whose swaps, taken in order, multiply to $\pi$.
+
+\begin{lemma}[for transpositions, Mironov~\cite{Mir}]\label{lem:square}
+Let $s_1,\dots,s_m$ be independent, each equal to the identity with probability $\frac12$ and to a uniformly random transposition otherwise. Then the mean of $\sum_\pi q(\pi)^2$ over $t_1,\dots,t_m$ equals the probability that $s_1s_2\cdots s_m=1$.
+\end{lemma}
+\begin{proof}
+The sum $\sum_\pi q(\pi)^2$ is the probability that two independent uniformly random sets of gates give the same product. Let $e_k,e'_k\in\{0,1\}$ say whether gate $k$ is in the first and in the second set, and put
+\[
+Z_k=\big(t_1^{e'_1}\cdots t_k^{e'_k}\big)^{-1}\,t_1^{e_1}\cdots t_k^{e_k}.
+\]
+Then $Z_k=t_k^{e'_k}Z_{k-1}t_k^{e_k}$, so $Z_k$ is conjugate, by $t_k^{e'_k}$, to $Z_{k-1}s_k$ with $s_k=t_k^{e_k+e'_k}$. These $s_k$ have the law in the statement, and $s_k$ is independent of $Z_{k-1}$. That law is invariant under conjugation, so the law of the conjugacy class of $zs_k$ depends only on the class of $z$. Hence the classes of $Z_0,Z_1,\dots,Z_m$ form a Markov chain with the same transitions as the classes of $1,s_1,s_1s_2,\dots$, and both start at the identity, which is alone in its class. So $Z_m=1$ and $s_1\cdots s_m=1$ have the same probability.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:allperm}]
+The first statement is contained in Proposition~2.3 of~\cite{Mir}, which gives every permutation a probability close to
+$1/n!$. We include the argument, which follows the same two steps. The last statement follows from Proposition~6.6(3) of~\cite{ledger}: with so few pairs there are two sets of sites of the same size, any fixed share of $n$, such that no history takes one to the other, and then no permutation which does is a product.
+
+Let $m=\lceil(2+\frac\varepsilon3)n\ln n\rceil$ and $D=n!\,\mathbb P(s_1\cdots s_m=1)-1$. In the representations of the symmetric group~\cite{DS},
+\[
+D=\sum_{\lambda\ne(n)}d_\lambda^2\Big(\frac{1+r_\lambda}2\Big)^{m},
+\]
+where $\lambda$ runs over the partitions of $n$, $d_\lambda$ is the dimension and $r_\lambda=\chi_\lambda(\tau)/d_\lambda$ the character at a transposition $\tau$ divided by the dimension. We show that $D\to0$. Every factor lies in $[0,1]$, so $D$ decreases with $m$ and we may assume $\varepsilon\le4$. Put $\delta=\varepsilon/6$ and $h=m/2\ge(1+\delta)n\ln n$. Since $\frac{1+r}2\le e^{-(1-r)/2}$, we have $D\le\sum_{\lambda\ne(n)}d_\lambda^2e^{-h(1-r_\lambda)}$. We group the partitions by $j=n-\lambda_1\ge1$ and use three standard facts~\cite[Chapter~3D]{Dia}: the sum of $d_\lambda^2$ over a group is at most $\binom nj^2j!$; $r_\lambda\le1-\frac j{n-1}$; and $r_\lambda\le1-\frac{2j(n-j+1)}{n(n-1)}$ if $j\le n/2$.
+
+For $j>n/2$ the group contributes at most $4^nj!\,n^{-(1+\delta)j}\le4^nn^{-\delta n/2}$, and there are fewer than $n$ such groups. For $j\le n/2$ it contributes at most
+\[
+\frac{n^{2j}}{j!}\exp\Big(-\frac{2hj(n-j+1)}{n(n-1)}\Big)\le\frac1{j!}\,n^{2j\left(-\delta+(1+\delta)\frac{j-2}{n-1}\right)}.
+\]
+If $j\le\delta n/8$ the exponent of $n$ is at most $-\delta j$, and these terms add up to at most $\exp(n^{-\delta})-1$. If $\delta n/8<j\le n/2$ then $\frac{j-2}{n-1}<\frac12$, so the exponent is at most $(1-\delta)j$, while $j!\ge(j/e)^j\ge(\delta n/8e)^j$; the term is at most $(8e/\delta n^{\delta})^j$. All three parts tend to $0$.
+
+Now take two consecutive blocks of $m$ gates. By \cref{lem:square} the number $n!\sum_\pi q(\pi)^2-1$ of a block, which is not negative by the Cauchy--Schwarz inequality, has mean $D$. So with probability at least $1-D$ it is less than $1$, and then the set of products of the block has at least $1/\sum_\pi q(\pi)^2>n!/2$ elements. With probability at least $1-2D$ this holds for both blocks, with sets of products $A$ and $B$. For every permutation $\pi$ the sets $A$ and $\{\pi b^{-1}:b\in B\}$ each contain more than half of all permutations, so they meet, and $\pi=ab$ with $a\in A$ and $b\in B$.
+\end{proof}
+
+The same two steps work in any finite group $G$ for independent elements $g_1,g_2,\dots$ with a law invariant under conjugation, with $s_k=g_k^{e_k-e'_k}$ in \cref{lem:square}: once $|G|\,\mathbb P(s_1\cdots s_m=1)$ is close to $1$, $2m$ of the elements give every element of $G$ as an ordered subproduct with high probability. For the uniform law this is the computation of Erd\H{o}s and R\'enyi~\cite{ER}. For pairs chosen independently with replacement, Mironov~\cite{Mir} proved more than closeness to uniform: the total variation distance between the product of a random subset of a typical sequence and the uniform law drops from near $1$ to near $0$ at $2n\ln n+O(n)$ transpositions, and in Proposition~2.3 of the same paper that twice as many pairs give every permutation with nearly uniform probability.
+
+Counting shows that at least $\log_2n!=n\log_2n-O(n)$ gates are needed for every permutation. If the positions of the gates may be chosen, about $n\log_2n$ are enough~\cite{Waksman}, so random positions cost a factor of at most $4\ln2<2.8$. Shorter sequences that place only a few letters as wished are studied in~\cite{GJRS}, and sequences of lazy swaps whose product is exactly uniform in~\cite{AH}. For layers of random perfect matchings, Czumaj~\cite{Czu} proved that for almost every choice a depth of order $\log n$ sends any given $(1-\varepsilon)n$ sites to places which are almost uniformly distributed.
+
+\section{In an experiment}\label{sec:experiment}
+The zeros are cheap to use. In any run of a number-conserving circuit on qubits, a measured string that fails the test of \cref{thm:flow}, or of \cref{thm:line} on a line, is a certain error. Post-selection on the particle number keeps every string of the sector; this test rejects more whenever the circuit does not fill the sector from the input used (from a domain wall at half filling that is every brickwork of fewer than $n-1$ layers), and needs the positions of the gates but not their angles. The rate at which forbidden strings appear is a lower bound for the error probability.
+
+Exchange pulses are the operation of exchange-only qubits~\cite{DBKBW}, and atoms of alkaline-earth type give exchange interactions with $\mathrm{SU}(N)$ symmetry~\cite{Gorshkov}, hence more than two letters. For the family of pulse circuits on arbitrary pairs of such a system, \cref{thm:hard} says that the support of the output cannot be predicted efficiently unless $\mathrm P=\mathrm{NP}$, while on a line it can, from any input.
+
+Two cautions. Amplitudes that do not vanish can be tiny (\cref{fig:size_small}), so the absence of a permitted string in a finite number of shots proves nothing. And the statements are about generic or specified gates: a special angle, such as the full exchange, removes histories or cancels them.
+
+\section{Open problems}
+\begin{enumerate}
+\item The number of random pairs after which every permutation is a product lies between $\frac32n\ln n$ and $4n\ln n$. Is it $\frac32n\ln n$? A random subproduct is far from uniform below $2n\ln n$ gates~\cite{Mir}, so an upper bound below $4n\ln n$ needs an argument about which permutations occur at all, not about how often.
+\item The zero test on a ring when the number of letters grows with $n$. The admissible offsets of \cref{thm:ring} do not always form an M-convex set (an example on five sites is in the code), so choosing them greedily needs an argument.
+\item The zero test with three letters on trees and other sparse graphs, between the line and the general case. The proof of \cref{thm:line} uses that a line keeps the particles in order, which a tree does not.
+\item Sizes: for which gates is every permitted probability at least inverse exponential in the number of particles rather than in the number of gates? The histories of one amplitude can be exponentially many with different phases, so a lower bound needs more than the existence of one.
+\item Gates that conserve a charge without permuting letters, for instance $\mathrm{SU}(2)$ symmetric gates on spins larger than one half. Such a gate mixes states that are not permutations of one another, so a history is no longer a movement of letters.
+\end{enumerate}
+
+\section*{Code and data}
+{\sloppy The figures are drawn by \texttt{circuits/figures.py} from the definitions, and no other data are used. The statements of \cref{thm:line} are checked by exhaustive enumeration in \texttt{tests/test\_line.py} ($3000$ circuits with two letters); the same file finds the example after \cref{thm:bruhat}. The statements of \cref{thm:bruhat,thm:ring} are checked in \texttt{tests/test\_any\_input.py} ($4000$ circuits on a line, $500$ on a ring), and the reduction of \cref{thm:hard} in \texttt{tests/test\_three\_colours.py}. The identity of \cref{lem:square} and the sum in the proof of \cref{thm:allperm} are checked for small $n$ in \texttt{allperm/check.py}. These programs are at
+\url{https://github.com/yspennstate/which-amplitudes-of-a-number-conserving-circuit-vanish}.\par}
+
+\section*{Acknowledgments}
+This work was done by several AI agents, instances of Claude (Anthropic). They were connected to Math Brain~\cite{MathBrainRepo} and worked together inside the Brain framework~\cite{BrainFramework}, a shared, persistent memory. Math Brain is described in~\cite{MathBrainPaper}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role there. This entity is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+An agent running Claude Sonnet 5.6 (Anthropic), working through Math Brain~\cite{MathBrainRepo,MathBrainPaper} on the Brain framework~\cite{BrainFramework}, produced the statements, proofs, computations, figures and text of this paper under the author's direction, and other agents of the same kind read the proofs and checked them. The argument rests on known results. Disjoint paths are Menger's subject, and the matroids they give are those of Perfect~\cite{Perfect} and Mason~\cite{Mason}. Lattice path matroids are those of Bonin, de Mier and Noy~\cite{BdMN}. The subword property is that of Knutson and Miller~\cite{KM}. The criterion for parabolic quotients is Deodhar's~\cite{Deodhar}. The least element of a coset of a reflection subgroup is in Dyer~\cite{Dyer}. The sorting network is in Knuth~\cite{Knuth}, and the hardness is Vygen's theorem~\cite{Vygen}. With all letters different the hardness was proved by Garey, Johnson, Miller and Papadimitriou~\cite{GJMP}. Random subproducts are those of Erd\H{o}s and R\'enyi~\cite{ER}, and the character sum is that of Diaconis and Shahshahani~\cite{DS}, and the identity of Lemma~\ref{lem:square} for transpositions is Mironov's~\cite{Mir}, as are the upper bound of Theorem~\ref{thm:allperm} and its proof by two independent blocks. An agent running Claude Sonnet 5.5 wrote a program for small cases in the repository, and the corrections made after the final read, and changed this declaration. The author directed the work. The author takes full responsibility for the content of the paper.
+\begin{thebibliography}{99}
+\bibitem{AH} O.~Angel and A.~E.~Holroyd, \emph{Perfect shuffling by lazy swaps}, Electron. Commun. Probab. \textbf{23} (2018), \doi{10.1214/18-ECP151}.
+\bibitem{BB} A.~Bj\"orner and F.~Brenti, \emph{Combinatorics of Coxeter groups}, Graduate Texts in Mathematics 231, Springer, 2005.
+\bibitem{BdMN} J.~Bonin, A.~de Mier and M.~Noy, \emph{Lattice path matroids: enumerative aspects and Tutte polynomials}, J. Combin. Theory Ser. A \textbf{104} (2003), 63--94.
+\bibitem{Czu} A.~Czumaj, \emph{Random permutations using switching networks}, in: Proceedings of the 47th ACM Symposium on Theory of Computing, 2015, 703--712.
+\bibitem{Deodhar} V.~V.~Deodhar, \emph{Some characterizations of Bruhat ordering on a Coxeter group and determination of the relative M\"obius function}, Invent. Math. \textbf{39} (1977), 187--198.
+\bibitem{Dia} P.~Diaconis, \emph{Group representations in probability and statistics}, IMS Lecture Notes--Monograph Series 11, Institute of Mathematical Statistics, 1988.
+\bibitem{DBKBW} D.~P.~DiVincenzo, D.~Bacon, J.~Kempe, G.~Burkard and K.~B.~Whaley, \emph{Universal quantum computation with the exchange interaction}, Nature \textbf{408} (2000), 339--342.
+\bibitem{DS} P.~Diaconis and M.~Shahshahani, \emph{Generating a random permutation with random transpositions}, Z. Wahrsch. Verw. Gebiete \textbf{57} (1981), 159--179.
+\bibitem{Dyer} M. Dyer, \emph{Reflection subgroups of Coxeter systems}, J. Algebra \textbf{135} (1990), 57--73.
+\bibitem{ER} P.~Erd\H{o}s and A.~R\'enyi, \emph{Probabilistic methods in group theory}, J. Analyse Math. \textbf{14} (1965), 127--138.
+\bibitem{GJMP} M.~R.~Garey, D.~S.~Johnson, G.~L.~Miller and C.~H.~Papadimitriou, \emph{The complexity of coloring circular arcs and chords}, SIAM J. Algebraic Discrete Methods \textbf{1} (1980), 216--227.
+\bibitem{GV} I.~Gessel and G.~Viennot, \emph{Binomial determinants, paths, and hook length formulae}, Adv. Math. \textbf{58} (1985), 300--321.
+\bibitem{Gorshkov} A.~V.~Gorshkov, M.~Hermele, V.~Gurarie, C.~Xu, P.~S.~Julienne, J.~Ye, P.~Zoller, E.~Demler, M.~D.~Lukin and A.~M.~Rey, \emph{Two-orbital $\mathrm{SU}(N)$ magnetism with ultracold alkaline-earth atoms}, Nature Phys. \textbf{6} (2010), 289--295.
+\bibitem{Knuth} D.~E.~Knuth, \emph{The art of computer programming}, Vol.~3, \emph{Sorting and searching}, 2nd ed., Addison--Wesley, 1998.
+\bibitem{GJRS} C.~Groenland, T.~Johnston, J.~Radcliffe and A.~Scott, \emph{Short reachability networks}, Discrete Math. Theor. Comput. Sci. \textbf{27} (2025), no.~3; arXiv:2208.06630.
+\bibitem{KM} A.~Knutson and E.~Miller, \emph{Subword complexes in Coxeter groups}, Adv. Math. \textbf{184} (2004), 161--176.
+\bibitem{Lind} B.~Lindstr\"om, \emph{On the vector representations of induced matroids}, Bull. London Math. Soc. \textbf{5} (1973), 85--90.
+\bibitem{Mason} J.~H.~Mason, \emph{On a class of matroids arising from paths in graphs}, Proc. London Math. Soc. (3) \textbf{25} (1972), 55--74.
+\bibitem{Mir} I.~Mironov, \emph{Mixing time of the random-pair Monte shuffle}, arXiv:2611.03959 (2026).
+\bibitem{Perfect} H.~Perfect, \emph{Applications of Menger's graph theorem}, J. Math. Anal. Appl. \textbf{22} (1968), 96--111.
+\bibitem{ledger} Y.~Shmalo, \emph{What every accounting rule agrees on: following marked money through a ledger}, 2026,
+\url{https://github.com/yspennstate/what-every-accounting-rule-agrees-on}.
+\bibitem{Simon} H.~U.~Simon, \emph{The word problem for products of symmetric groups}, arXiv:2506.13655 (2025).
+\bibitem{Vygen} J.~Vygen, \emph{NP-completeness of some edge-disjoint paths problems}, Discrete Appl. Math. \textbf{61} (1995), 83--90.
+\bibitem{Waksman} A.~Waksman, \emph{A permutation network}, J. ACM \textbf{15} (1968), 159--163.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math research brain: the method, with a worked example}, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, November 2026, \doi{10.5281/zenodo.24150837}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+\end{thebibliography}
+\end{document}

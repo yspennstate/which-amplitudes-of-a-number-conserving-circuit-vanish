@@ -1,0 +1,15 @@
+n=3 m=1  E sum q^2 = 1/2   nu^m(id) = 1/2   equal: True
+n=3 m=4  E sum q^2 = 5/24   nu^m(id) = 5/24   equal: True
+n=3 m=6  E sum q^2 = 17/96   nu^m(id) = 17/96   equal: True
+n=4 m=3  E sum q^2 = 3/16   nu^m(id) = 3/16   equal: True
+n=4 m=4  E sum q^2 = 113/864   nu^m(id) = 113/864   equal: True
+n=5 m=3  E sum q^2 = 13/80   nu^m(id) = 13/80   equal: True
+n=10  sum d^2/n! = 1.000000000000  c=0: S=0.3675 (exp bound 0.6299)  c=1: S=0.103 (exp bound 0.1645)  c=2: S=0.03075 (exp bound 0.04982)  c=4: S=0.002877 (exp bound 0.005172)
+n=20  sum d^2/n! = 1.000000000000  c=0: S=0.7152 (exp bound 1.073)  c=1: S=0.2037 (exp bound 0.2694)  c=2: S=0.06514 (exp bound 0.08444)  c=4: S=0.007293 (exp bound 0.009764)
+n=30  sum d^2/n! = 1.000000000000  c=0: S=0.864 (exp bound 1.182)  c=1: S=0.2455 (exp bound 0.3016)  c=2: S=0.07989 (exp bound 0.0961)  c=4: S=0.009415 (exp bound 0.01152)
+n=40  sum d^2/n! = 1.000000000000  c=0: S=0.9894 (exp bound 1.285)  c=1: S=0.2782 (exp bound 0.3284)  c=2: S=0.09099 (exp bound 0.1053)  c=4: S=0.01097 (exp bound 0.01282)
+n=50  sum d^2/n! = 1.000000000000  c=0: S=1.082 (exp bound 1.356)  c=1: S=0.3015 (exp bound 0.3468)  c=2: S=0.09879 (exp bound 0.1115)  c=4: S=0.01207 (exp bound 0.01371)
+n=4  length to contain all of S_n: median 8, max 13; 1.5 n ln n = 8.3, 4 n ln n = 22.2, log2 n! = 4.6
+n=5  length to contain all of S_n: median 12, max 21; 1.5 n ln n = 12.1, 4 n ln n = 32.2, log2 n! = 6.9
+n=6  length to contain all of S_n: median 17, max 28; 1.5 n ln n = 16.1, 4 n ln n = 43.0, log2 n! = 9.5
+n=7  length to contain all of S_n: median 23, max 31; 1.5 n ln n = 20.4, 4 n ln n = 54.5, log2 n! = 12.3
